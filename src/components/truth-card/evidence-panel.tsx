@@ -28,7 +28,7 @@ import type {
   EvidenceRating,
   EvidenceSourceMode,
 } from "@/lib/types";
-import { PUBLISHER_TIER_LABEL, sourceModeLabel } from "@/lib/publishers";
+import { PUBLISHER_TIER_LABEL, rankEvidence, sourceModeLabel } from "@/lib/publishers";
 import { formatThaiDate } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -158,6 +158,12 @@ export function EvidencePanel({
 }) {
   const evidence = result.evidence;
   const basis = resultBasisLabel(result);
+  const shownItems =
+    evidence?.status === "found"
+      ? rankEvidence(evidence.items, sourceMode)
+      : [];
+  const hiddenCount =
+    evidence?.status === "found" ? evidence.items.length - shownItems.length : 0;
 
   return (
     <Card className="p-5 sm:p-6">
@@ -290,15 +296,33 @@ export function EvidencePanel({
         <div className="mt-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-[10.5px] text-muted">
-              พบ {evidence.items.length} บทความ · {sourceModeLabel(sourceMode)}
+              พบ {evidence.items.length} บทความ
+              {hiddenCount > 0
+                ? ` · แสดง ${shownItems.length} · ซ่อน ${hiddenCount} ตามการตั้งค่า`
+                : ` · ${sourceModeLabel(sourceMode)}`}
             </p>
             <p className="text-[10px] text-muted-light">คำค้น: “{evidence.query}”</p>
           </div>
-          <ul className="mt-2 space-y-2">
-            {evidence.items.map((item) => (
-              <EvidenceCard key={item.id} item={item} />
-            ))}
-          </ul>
+          {shownItems.length === 0 ? (
+            <div className="mt-2 flex items-start gap-2.5 rounded-lg border border-dashed border-border bg-subtle/50 px-3.5 py-3">
+              <SearchX className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="text-[11.5px] font-medium text-ink">
+                  บทความที่พบทั้งหมดอยู่นอกเหนือการตั้งค่า “{sourceModeLabel(sourceMode)}”
+                </p>
+                <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted">
+                  ระบบจึงซ่อนไว้ {evidence.items.length} บทความ — ไม่ได้แปลว่าข้อความจริงหรือเท็จ
+                  เปลี่ยนการตั้งค่าเป็น “สื่อไทยก่อน” หรือ “ทุกแหล่งตามความใกล้เคียง” เพื่อดูบทความเหล่านั้น
+                </p>
+              </div>
+            </div>
+          ) : (
+            <ul className="mt-2 space-y-2">
+              {shownItems.map((item) => (
+                <EvidenceCard key={item.id} item={item} />
+              ))}
+            </ul>
+          )}
           <p className="mt-2.5 flex items-start gap-1.5 rounded-md border border-border/70 bg-subtle/60 px-2.5 py-2 text-[10px] leading-relaxed text-muted">
             <ShieldAlert className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
             ระบบจับคู่จากถ้อยคำของข้อกล่าวอ้างเท่านั้น บทความที่ใกล้เคียงอาจกล่าวถึงคนละเหตุการณ์
