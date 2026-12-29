@@ -51,6 +51,8 @@ publisher's rating as TruthNOW's own verdict.
 - States must be explicit: `found`, `none`, `unconfigured`, `error`. “Not found” is never
   rendered as “true”, and “unconfigured” never as “no evidence exists”.
 - Debunk/warning posts get a `context` basis; the quoted claim is not scored as the poster's claim.
+- Publisher priority (`thai-first` / `thai-only` / `all`) only reorders or hides articles for display.
+  Hidden articles are reported as hidden, never as “no evidence”, and ranking never alters a rating.
 
 ## 3. Color tokens
 
@@ -155,6 +157,9 @@ Heatmaps always pair color with a count and accessible list view.
 - The scanner analyses the text and URLs the user provides. It does not fetch article bodies.
 - If evidence lookup is enabled, only the claim text is sent to the provider; history, image files
   and metadata are never sent. The API key lives server-side only.
+- The optional AI explainer is opt-in per scan (a button). It receives only the claim, the local
+  signals and the fact-check articles used; it never changes the verdict, never supplies URLs, and
+  its output must be labelled “AI ช่วยอธิบาย · ไม่ใช่คำตัดสิน”. Missing key = `unconfigured`.
 - User scans stay in `localStorage`; “ล้างข้อมูล” is always available in settings and history.
 - Image checks describe file/metadata signals only and always include an “insufficient evidence”
   explanation when authenticity cannot be established.

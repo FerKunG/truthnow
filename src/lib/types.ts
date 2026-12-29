@@ -90,6 +90,27 @@ export interface EvidenceBundle {
   error?: string;
 }
 
+export type AiProvider = "google-gemini";
+
+export type AiStatus = "ok" | "unconfigured" | "error";
+
+export interface AiExplanation {
+  status: AiStatus;
+  provider: AiProvider;
+  model?: string;
+  generatedAt: string;
+  /** Neutral recap of what the user asked and what the engine found. */
+  summary?: string;
+  /** Bullet points grounded only in the signals and evidence sent to the model. */
+  reasoning?: string[];
+  /** Thai search queries the model suggests, never URLs. */
+  suggestedQueries?: string[];
+  /** What this explanation still cannot establish. */
+  caveats?: string[];
+  note?: string;
+  error?: string;
+}
+
 export interface ImageSignal {
   id: string;
   label: string;

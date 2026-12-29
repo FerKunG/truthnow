@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   BadgeCheck,
   BellRing,
+  Bot,
   Database,
   Download,
   Gauge,
@@ -88,6 +89,9 @@ export function AdminView() {
   const [evidenceStatus, setEvidenceStatus] = useState<
     { configured: boolean; providerLabel: string } | null
   >(null);
+  const [aiStatus, setAiStatus] = useState<
+    { configured: boolean; model: string } | null
+  >(null);
 
   useEffect(() => {
     let active = true;
@@ -102,6 +106,18 @@ export function AdminView() {
       })
       .catch(() => {
         if (active) setEvidenceStatus(null);
+      });
+    fetch("/api/ai-analysis", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data: { configured?: boolean; model?: string }) => {
+        if (!active) return;
+        setAiStatus({
+          configured: Boolean(data.configured),
+          model: data.model ?? "gemini-2.5-flash",
+        });
+      })
+      .catch(() => {
+        if (active) setAiStatus(null);
       });
     return () => {
       active = false;
@@ -615,7 +631,7 @@ export function AdminView() {
             <div className="mt-2.5 space-y-1.5 rounded-lg border border-border bg-subtle/60 px-2.5 py-2 text-[9.5px] leading-relaxed text-muted">
               <p>
                 เปิด/ปิดได้ที่หัวข้อ “การจัดเก็บและข้อมูลตัวอย่าง” — เมื่อปิด
-                ระบบจะไม่ส่งข้อความออกจากเบราว์เซอร์เลย
+                ระบบจะไม่ส่งข้อความไปยัง Fact Check API เลย
               </p>
               <p>
                 คีย์ API อยู่ฝั่งเซิร์ฟเวอร์เท่านั้น ไม่ถูกส่งมาที่เบราว์เซอร์
@@ -624,6 +640,48 @@ export function AdminView() {
                 <p className="text-unverified-strong">
                   ต้องตั้งค่า GOOGLE_FACTCHECK_API_KEY ใน environment ของ deployment
                   แล้วรีสตาร์ตเซิร์ฟเวอร์
+                </p>
+              )}
+            </div>
+          </Card>
+
+          <Card className="p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Bot className="size-4 text-primary" aria-hidden="true" />
+                <h2 className="text-[12.5px] font-bold text-ink">ผู้ช่วย AI อธิบายผล</h2>
+              </div>
+              <Badge
+                variant={
+                  aiStatus === null
+                    ? "neutral"
+                    : aiStatus.configured
+                      ? "verified"
+                      : "unverified"
+                }
+                className="text-[9px]"
+              >
+                {aiStatus === null
+                  ? "ตรวจไม่สำเร็จ"
+                  : aiStatus.configured
+                    ? "เชื่อมต่อแล้ว"
+                    : "ยังไม่ตั้งค่า"}
+              </Badge>
+            </div>
+            <p className="mt-1 text-[9.5px] leading-relaxed text-muted">
+              Google Gemini {aiStatus?.configured ? `(${aiStatus.model})` : ""} — ใช้เฉพาะเมื่อผู้ใช้กด
+              “ให้ AI อธิบายผลนี้” บน Truth Card
+            </p>
+            <div className="mt-2.5 space-y-1.5 rounded-lg border border-border bg-subtle/60 px-2.5 py-2 text-[9.5px] leading-relaxed text-muted">
+              <p>
+                AI ไม่เปลี่ยนสถานะผล ไม่สร้างลิงก์ และไม่ได้รับประวัติหรือไฟล์ภาพ
+                — ส่งเฉพาะข้อกล่าวอ้าง สัญญาณภาษา และรายชื่อบทความที่ใช้ประกอบผล
+              </p>
+              <p>คีย์ API อยู่ฝั่งเซิร์ฟเวอร์เท่านั้น ไม่ถูกส่งมาที่เบราว์เซอร์</p>
+              {aiStatus && !aiStatus.configured && (
+                <p className="text-unverified-strong">
+                  ต้องตั้งค่า GEMINI_API_KEY ใน environment ของ deployment แล้วรีสตาร์ตเซิร์ฟเวอร์
+                  (ไม่บังคับ — แอปทำงานได้ครบหากไม่ตั้ง)
                 </p>
               )}
             </div>

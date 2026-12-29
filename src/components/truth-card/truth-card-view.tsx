@@ -65,6 +65,7 @@ import {
 import { RULE_META } from "@/lib/analysis";
 import { applyEvidence, requestEvidence } from "@/lib/evidence";
 import { EvidencePanel, resultBasisLabel } from "@/components/truth-card/evidence-panel";
+import { AiExplainer } from "@/components/truth-card/ai-explainer";
 import type { ImageReport } from "@/lib/types";
 import { downloadJSON } from "@/lib/storage";
 import { shareTextForScan } from "@/lib/scan";
@@ -475,6 +476,8 @@ export function TruthCardView({ id }: { id: string }) {
             retrying={retrying}
             sourceMode={settings.evidenceSourceMode}
           />
+
+          <AiExplainer result={scan} scanId={scan.id} />
 
           <Card className="p-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">

@@ -90,7 +90,7 @@ export function LocalEngineNote({ className }: { className?: string }) {
       </span>
       <span className="inline-flex items-center gap-1.5">
         <ShieldCheck className="size-3 text-blue-500" aria-hidden="true" />
-        ไม่เรียก AI ภายนอก
+        ไม่ใช้ AI ตัดสินผล
       </span>
     </div>
   );

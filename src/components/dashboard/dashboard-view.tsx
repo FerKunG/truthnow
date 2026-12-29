@@ -156,7 +156,7 @@ export function DashboardView() {
         </span>
         <span className="inline-flex items-center gap-1.5">
           <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
-          เอนจินกติกาในเครื่อง ไม่เรียก AI ภายนอก
+          เอนจินกติกาในเครื่อง · AI ไม่ตัดสินผล
         </span>
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="size-3.5 text-primary" aria-hidden="true" />
